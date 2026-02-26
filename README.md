@@ -4,45 +4,54 @@ Universal API gateway for the agent economy. One key, automatic payments, every 
 
 ## What is Obul?
 
-Obul is a pay-per-use API proxy that gives AI agents and developers unified access to premium web services. It handles [x402](https://www.x402.org/) payments automatically — no crypto wallets, no subscriptions, no per-vendor accounts.
+Obul is a pay-per-use API proxy that gives AI agents and developers unified access to x402-enabled web services. It handles [x402](https://www.x402.org/) payment discovery and negotiation automatically — no crypto wallets, no subscriptions, no per-vendor accounts. Route any HTTP request through Obul and it takes care of the rest.
 
 ## How it works
 
-1. Get an API key at [my.obul.ai](https://my.obul.ai)
-2. Route requests through `https://proxy.obul.ai/proxy/{scheme}/{host}{path}`
-3. Obul negotiates x402 payments on your behalf
-4. You get one consolidated bill in dollars
+Any HTTP request can be proxied through Obul by rewriting the URL:
+
+```
+https://api.example.com/v1/data
+→ https://proxy.obul.ai/proxy/https/api.example.com/v1/data
+```
+
+Obul intercepts upstream `402 Payment Required` responses, negotiates payment via the x402 protocol, and returns the final response — all in a single round-trip.
+
+### Authentication
+
+Include your API key in every request:
 
 ```bash
-curl -X POST "https://proxy.obul.ai/proxy/https/api.example.com/v1/data" \
+curl -X POST "https://proxy.obul.ai/proxy/https/x402.example.com/v1/endpoint" \
+  -H "Content-Type: application/json" \
   -H "x-obul-api-key: $OBUL_API_KEY"
 ```
 
-## Available services
+### Health check
 
-| Service | What it does | Price |
-|---|---|---|
-| **Browserbase** | Headless browser automation | $0.001–$0.05/op |
-| **Firecrawl** | Web scraping and data extraction | $0.001–$0.002/op |
-| **CoinGecko** | Crypto market data (250+ networks) | $0.01/req |
-| **Zapper** | Multi-chain portfolio and DeFi data (60+ chains) | $0.005/req |
-| **MiniMax M2.5** | LLM with 200K context window | $0.001/req |
-| **x-search** | X/Twitter data without developer account | $0.001/op |
+```bash
+curl "https://proxy.obul.ai/healthz" -H "x-obul-api-key: $OBUL_API_KEY"
+# {"status":"ok"}
+```
 
 ## Key features
 
-- **Single API key** across all integrated services
-- **Pay-per-use** — no subscriptions, no minimums
+- **Single API key** — one `OBUL_API_KEY` for all x402-enabled services
+- **Automatic x402 payments** — proxy handles payment discovery, negotiation, and settlement
+- **Pay-per-use** — no subscriptions, no minimums, pricing set by upstream endpoints
 - **Consolidated billing** — one invoice, dollar-denominated
 - **Scoped access control** — per-key spending caps and kill switches
-- **Zero crypto friction** — no wallets, no gas fees, no USDC transfers
-- **Built for agents** — programmatic access at internet speed
+- **Built for agents** — programmatic micropayments at internet speed
 
-## Repositories
+## Getting started
 
-- [`obul-skills`](https://github.com/obulai/obul-skills) — Skill definitions and integration docs for all Obul-supported services
+1. Sign up at [my.obul.ai](https://my.obul.ai)
+2. Generate an API key
+3. Set `export OBUL_API_KEY="your-key"` in your environment
+4. Proxy requests through `https://proxy.obul.ai/proxy/{scheme}/{host}{path}`
 
 ## Links
 
 - [Dashboard](https://my.obul.ai) — Sign up, manage keys, monitor usage
+- [Obul Skills](https://github.com/obulai/obul-skills) — Skill definitions and integration docs for Obul-supported services
 - [x402 Protocol](https://www.x402.org/) — The open payment standard powering Obul
